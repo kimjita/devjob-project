@@ -9,7 +9,7 @@ import java.util.Optional;
 public interface JobService {
 
     // 공고를 낸다.
-    Job Create(JobCreateRequest request);
+    Job create(JobCreateRequest request);
 
     // 공고 하나 조회
     Optional<Job> getById(Long id);
