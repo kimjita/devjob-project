@@ -19,7 +19,7 @@ public class JobServiceImpl implements JobService {
     private final AtomicLong sequence = new AtomicLong(0);
 
     @Override
-    public Job Create(JobCreateRequest request) {
+    public Job create(JobCreateRequest request) {
         long id = sequence.incrementAndGet();
         Job job = new Job(id, request.companyId(), request.title(),
                 request.description(), request.salary(), JobStatus.OPEN);
