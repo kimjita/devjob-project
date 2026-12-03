@@ -8,7 +8,10 @@ import com.devjob.service.JobService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -18,13 +21,18 @@ public class JobController {
     private final JobService jobService;
 
     @PostMapping
-    public ApiResponse<JobResponse> create(@RequestBody @Valid JobCreateRequest request) {
-        return ApiResponse.ok(JobDtoMapper.toResponse(jobService.create(request)));
+    public ResponseEntity<ApiResponse<JobResponse>> create(@RequestBody @Valid JobCreateRequest request) {
+        JobResponse job = JobDtoMapper.toResponse(jobService.create(request));
+        URI location = URI.create("api/jobs/" + job.id());
+        return ResponseEntity.created(location).body(ApiResponse.ok(job));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<JobResponse> getJob(@PathVariable Long id) {
-        return ApiResponse.ok(jobService.getById(id).map(JobDtoMapper::toResponse).orElse(null));
+    public ResponseEntity<ApiResponse<JobResponse>> getJob(@PathVariable Long id) {
+        return jobService.getById(id)
+                .map(JobDtoMapper::toResponse)
+                .map(jobResponse -> ResponseEntity.ok(ApiResponse.ok(jobResponse)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping
@@ -33,5 +41,11 @@ public class JobController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ApiResponse.ok(jobService.getByStatus(status, page, size).map(JobDtoMapper::toResponse));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        jobService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

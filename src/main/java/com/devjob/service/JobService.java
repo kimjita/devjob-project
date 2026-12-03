@@ -16,4 +16,6 @@ public interface JobService {
 
     // 그 상태의 공고를 페이지로 나누어서 가져오기
     Page<Job> getByStatus(String status, int page, int size);
+
+    void delete(Long id);
 }
