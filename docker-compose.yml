@@ -1,0 +1,17 @@
+# docker-compose.yml
+services:
+  devjob-db:
+    image: postgres:16
+    container_name: devjob-db
+    environment:
+      POSTGRES_DB: devjob
+      POSTGRES_USER: devjob
+      POSTGRES_PASSWORD: devjob
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
