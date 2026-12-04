@@ -2,14 +2,11 @@ package com.devjob.mapper;
 
 import com.devjob.domain.Job;
 import com.devjob.dto.JobResponse;
+import org.mapstruct.Mapper;
 
-public class JobDtoMapper {
+@Mapper(componentModel = "spring")
+public interface JobDtoMapper {
 
-    public JobDtoMapper() {
-    }
+    JobResponse toResponse(Job job);
 
-    public static JobResponse toResponse(Job job) {
-        return new JobResponse(job.getId(), job.getCompanyId(), job.getTitle(), job.getDescription(),
-                job.getSalary(), job.getStatus());
-    }
 }
