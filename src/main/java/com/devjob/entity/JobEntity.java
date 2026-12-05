@@ -1,7 +1,19 @@
 package com.devjob.entity;
 
 import com.devjob.domain.JobStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,10 +22,14 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
-
+/**
+ * 채용 공고의 <b>저장 구조</b>.
+ *
+ * <p>⚠️ 회사는 {@code @ManyToOne(LAZY)} 연관관계다. LAZY 가 기본이므로 N+1 을 피하려면
+ * JobRepository 의 fetch join 질의를 쓴다.
+ */
 @Entity
-@Table(name = "jobs")
+@Table(name = "job")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
@@ -24,8 +40,9 @@ public class JobEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "company_id", nullable = false)
-    private Long companyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
+    private CompanyEntity company;
 
     @Column(nullable = false, length = 200)
     private String title;
@@ -46,11 +63,11 @@ public class JobEntity {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    public JobEntity(Long id, Long companyId, String title, String description,
+    public JobEntity(Long id, CompanyEntity company, String title, String description,
                      Integer salary, JobStatus status, LocalDateTime createdAt,
                      LocalDateTime updatedAt) {
         this.id = id;
-        this.companyId = companyId;
+        this.company = company;
         this.title = title;
         this.description = description;
         this.salary = salary;
