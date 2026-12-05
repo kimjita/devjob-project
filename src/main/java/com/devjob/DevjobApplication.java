@@ -6,10 +6,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
 @EnableJpaAuditing
-public class DevjobProjectApplication {
+public class DevjobApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(DevjobProjectApplication.class, args);
+        SpringApplication.run(DevjobApplication.class, args);
     }
-
 }
