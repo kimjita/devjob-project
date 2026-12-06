@@ -1,10 +1,7 @@
 package com.devjob.controller;
 
 import com.devjob.domain.JobStatus;
-import com.devjob.dto.ApiResponse;
-import com.devjob.dto.JobCreateRequest;
-import com.devjob.dto.JobResponse;
-import com.devjob.dto.PageResponse;
+import com.devjob.dto.*;
 import com.devjob.mapper.JobDtoMapper;
 import com.devjob.service.JobService;
 import jakarta.validation.Valid;
@@ -16,14 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 채용 공고 API.
@@ -64,12 +54,6 @@ public class JobController {
                 jobService.getByStatus(status, pageable).map(JobDtoMapper::toResponse)));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        jobService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/search")
     public ApiResponse<PageResponse<JobResponse>> search(
             @RequestParam(required = false) String keyword,
@@ -79,6 +63,18 @@ public class JobController {
     ) {
         return ApiResponse.ok(PageResponse.of(
                 jobService.search(keyword, location, pageable)
-                .map(JobDtoMapper::toResponse)));
+                        .map(JobDtoMapper::toResponse)));
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<JobResponse> update(@PathVariable Long id,
+                                           @RequestBody @Valid JobUpdateRequest req) {
+        return ApiResponse.ok(JobDtoMapper.toResponse(jobService.update(id, req)));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        jobService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
