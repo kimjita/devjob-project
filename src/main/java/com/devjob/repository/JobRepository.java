@@ -21,7 +21,7 @@ public interface JobRepository extends JpaRepository<JobEntity, Long> {
             WHERE j.status = :status
             """,
             countQuery = "SELECT COUNT(j) FROM JobEntity j"
-                    + "WHERE j.status = :status")
+                    + " WHERE j.status = :status")
     Page<JobEntity> findByStatusWithCompany(@Param("status") JobStatus status, Pageable pageable);
 
     Page<JobEntity> findByTitleContaining(String title, Pageable pageable);
