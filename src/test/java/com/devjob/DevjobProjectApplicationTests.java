@@ -1,4 +1,4 @@
-package com.devjob.devjob;
+package com.devjob;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
