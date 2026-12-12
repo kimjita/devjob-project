@@ -18,14 +18,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * 채용 공고 API.
- * <p>
- * - POST   /api/jobs       → 201 Created + Location 헤더
- * - GET    /api/jobs/{id}  → 200 OK / 404 Not Found
- * - GET    /api/jobs       → status + Pageable(page/size/sort) 기반 페이징 목록
- * - DELETE /api/jobs/{id}  → 204 No Content
- */
 @RestController
 @RequestMapping("/api/jobs")
 @RequiredArgsConstructor
