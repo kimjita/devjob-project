@@ -13,10 +13,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.databind.ObjectMapper;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,11 +44,13 @@ public class JobControllerTest {
     private CompanyRepository companyRepository;
 
     private Long companyId;
+    private RequestPostProcessor owner;
 
     @BeforeEach
     void setUp() {
         CompanyEntity company = new CompanyEntity(null, "데브잡", "서울", null);
         companyId = companyRepository.save(company).getId();
+        this.owner = user("owner").roles("USER");
     }
 
     @Test
@@ -55,7 +59,7 @@ public class JobControllerTest {
         JobCreateRequest req = new JobCreateRequest("백엔드 개발자",
                 companyId, 5000, "Spring Boot 백엔드 개발자 모집");
 
-        mockMvc.perform(post("/api/jobs")
+        mockMvc.perform(post("/api/jobs").with(owner)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
@@ -79,7 +83,7 @@ public class JobControllerTest {
         JobCreateRequest req = new JobCreateRequest("프론트엔드 개발자",
                 companyId, 4500, "React 개발자 모집");
 
-        String response = mockMvc.perform(post("/api/jobs")
+        String response = mockMvc.perform(post("/api/jobs").with(owner)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
@@ -91,17 +95,17 @@ public class JobControllerTest {
         JobUpdateRequest updateReq = new JobUpdateRequest("프론트엔드 개발자(시니어)",
                 "React/TypeScript 시니어 개발자 모집", 6000);
 
-        mockMvc.perform(put("/api/jobs/" + jobId)
+        mockMvc.perform(put("/api/jobs/" + jobId).with(owner)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("프론트엔드 개발자(시니어)"))
                 .andExpect(jsonPath("$.data.salary").value(6000));
 
-        mockMvc.perform(delete("/api/jobs/" + jobId))
+        mockMvc.perform(delete("/api/jobs/" + jobId).with(owner))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/jobs" + jobId))
+        mockMvc.perform(get("/api/jobs/" + jobId))
                 .andExpect(status().isNotFound());
     }
 
@@ -109,7 +113,7 @@ public class JobControllerTest {
     @DisplayName("채용 공고 검색 -> keyword로 제목/회사명 통합 검색")
     void searchJobs() throws Exception {
         JobCreateRequest req = new JobCreateRequest("백엔드 신입 개발자", companyId, 4000, "Java/Spring 신입 채용");
-        mockMvc.perform(post("/api/jobs")
+        mockMvc.perform(post("/api/jobs").with(owner)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated());
